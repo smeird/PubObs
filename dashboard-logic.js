@@ -56,10 +56,11 @@
         if (connectionState === 'unavailable') {
             return { state: 'unknown', label: 'Status unknown', reason: 'unavailable' };
         }
-        if (!options.safetyReceived) {
+        const freshness = freshnessState(options.safetyLastSeen, options.now, options.staleAfterMs);
+        if (!options.safetyReceived && freshness !== 'stale') {
             return { state: 'assessing', label: 'Assessing', reason: 'awaiting' };
         }
-        if (freshnessState(options.safetyLastSeen, options.now, options.staleAfterMs) !== 'fresh') {
+        if (freshness !== 'fresh') {
             return { state: 'unknown', label: 'Status unknown', reason: 'stale' };
         }
         if (options.safetyState === 'favorable') {
@@ -109,7 +110,12 @@
             timeZone,
             timeZoneName: 'short'
         }).formatToParts(date);
-        return parts.find(part => part.type === 'timeZoneName')?.value || '';
+        const label = parts.find(part => part.type === 'timeZoneName')?.value || '';
+        if (timeZone === 'Europe/London') {
+            if (label === 'GMT+0') return 'GMT';
+            if (label === 'GMT+1') return 'BST';
+        }
+        return label;
     }
 
     function formatTime(date, timeZone) {

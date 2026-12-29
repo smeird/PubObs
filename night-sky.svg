@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 208" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <radialGradient id="sky" cx=".49" cy="1.08" r=".76" gradientTransform="translate(0 -.75) scale(1 1.7)">
+      <stop stop-color="#ffbb99"/><stop offset=".19" stop-color="#af92df"/><stop offset=".4" stop-color="#536bbf"/>
+      <stop offset=".7" stop-color="#233e77"/><stop offset="1" stop-color="#101e39"/>
+    </radialGradient>
+    <linearGradient id="haze" x2="0" y2="1">
+      <stop stop-color="#091630" stop-opacity=".58"/><stop offset=".68" stop-color="#273076" stop-opacity="0"/><stop offset="1" stop-color="#ffc59b" stop-opacity=".54"/>
+    </linearGradient>
+    <linearGradient id="dome">
+      <stop stop-color="#425486"/><stop offset=".14" stop-color="#202e57"/><stop offset=".75" stop-color="#0b122c"/><stop offset=".97" stop-color="#1f2952"/><stop offset="1" stop-color="#796b9d"/>
+    </linearGradient>
+    <linearGradient id="meteor">
+      <stop stop-color="#94dbff" stop-opacity="0"/><stop offset="1" stop-color="#ebfbff"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#dcf6ff" stop-opacity=".6"/><stop offset=".25" stop-color="#8edfff" stop-opacity=".3"/><stop offset="1" stop-color="#4488fa" stop-opacity="0"/>
+    </radialGradient>
+    <path id="tree" d="M0 0-1-7-7-5-5-8-10-7-4-14-8-13-4-19-6-18-2-24-4-23 0-35 3-23 2-24 6-17 4-18 8-12 5-13 10-7 5-8 7-5 1-7 1 0Z"/>
+    <g id="pines">
+      <use href="#tree" transform="translate(1) scale(.8 .6)"/>
+      <use href="#tree" transform="translate(10 2) scale(.85 .85)"/>
+      <use href="#tree" transform="translate(19 2) scale(.6 .48)"/>
+      <use href="#tree" transform="translate(28 0) scale(.9 1.2)"/>
+      <use href="#tree" transform="translate(35 1) scale(.8 .7)"/>
+      <use href="#tree" transform="translate(44 0) scale(.65 .6)"/>
+      <use href="#tree" transform="translate(50 0) scale(.65 .78)"/>
+      <use href="#tree" transform="translate(56 0) scale(.5 .5)"/>
+      <path d="M-3-8h65v10H-3Z"/>
+    </g>
+    <g id="star">
+      <circle r="11" fill="url(#aura)"/><path d="M-5 0-.6-.5 0-6 .6-.5 5 0 .6.5 0 6-.6.5Z" fill="#e0faff"/><circle r="1.15" fill="white"/>
+    </g>
+    <g id="dust" stroke="white" stroke-linecap="round">
+      <path opacity=".43" stroke-width="1.1" d="M3 18h.1m21 30h.1M5 66h.1M12 32h.1M31 12h.1M73 19h.1M133 65h.1M113 1h.1M86 68h.1M92 27h.1M105 58h.1M111 54h.1M146 3h.1M59 41h.1M67 60h.1M49 7h.1M65 23h.1M132 35h.1M34 29h.1M148 14h.1M122 36h.1M31 56h.1"/>
+      <path opacity=".82" stroke-width="1.8" d="M20 8h.1M50 52h.1M81 34h.1M127 24h.1M114 47h.1"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h860v208H0z"/><path fill="url(#haze)" d="M0 0h860v208H0z"/>
+  <g>
+    <use href="#dust" x="68"/><use href="#dust" x="230" y="12"/><use href="#dust" x="382" y="-21"/>
+    <use href="#dust" x="526" y="3"/><use href="#dust" x="676" y="-17"/>
+    <use href="#dust" transform="translate(277 64) rotate(18)"/><use href="#dust" transform="translate(420 51) rotate(8)"/>
+    <use href="#dust" transform="translate(115 80)"/><use href="#dust" transform="translate(565 89) rotate(-12)"/>
+    <use href="#dust" transform="translate(766 121) scale(-1.6 -1.6)" opacity=".45"/>
+    <use href="#dust" transform="translate(404 110) scale(-1.6 -1.6)" opacity=".5"/>
+    <path stroke="#aeccff" stroke-width=".55" fill="none" opacity=".45" d="m199 66 45-32 33 11 8 30 28 11 19-6 22-33M244 34l41 41-86-9M485 31l27 20 26-28 23 12 12-22"/>
+    <use href="#star" x="277" y="45"/><use href="#star" x="354" y="47"/><use href="#star" x="512" y="51"/>
+    <use href="#star" x="601" y="76"/><use href="#star" x="221" y="112"/>
+    <g fill="#e0f9ff"><circle cx="199" cy="66" r="1.6"/><circle cx="244" cy="34" r="1.4"/><circle cx="285" cy="75" r="1.4"/><circle cx="313" cy="86" r="1.3"/><circle cx="332" cy="80" r="1.5"/><circle cx="485" cy="31" r="1.3"/><circle cx="538" cy="23" r="1.3"/><circle cx="561" cy="35" r="1.4"/><circle cx="573" cy="13" r="1.4"/></g>
+    <path fill="url(#meteor)" d="m325 15 78 28-1 1Z"/><circle cx="402" cy="43" r="5" fill="url(#aura)"/>
+  </g>
+  <path d="M0 111 100 122 185 98 216 112 222 110 241 120 262 116 286 125 304 123 327 134 368 142 395 135 485 136 521 143 568 115 586 117 619 106 666 115 701 97 789 138H860V208H0Z" fill="#43578d" opacity=".6"/>
+  <path d="M0 143 100 126 190 141 222 133 283 147 324 141 368 156 422 164 470 141 517 142 564 132 603 130 631 115 699 112 800 124H860V208H0Z" fill="#344475"/>
+  <g fill="#273766">
+    <use href="#pines" transform="translate(198 154) scale(1.5 .7)"/><use href="#pines" transform="translate(283 164) scale(.92 .5)"/>
+    <use href="#pines" transform="translate(536 157) scale(.95 .5)"/><use href="#pines" transform="translate(577 151) scale(1.5 .66)"/>
+    <path d="M0 109Q225 120 309 155T555 147L860 104V208H0Z"/>
+  </g>
+  <!-- Observatory dome, shutters, telescope and control room -->
+  <g transform="translate(422 147)">
+    <path d="M-39-15a39 39 0 0 1 78 0Z" fill="url(#dome)" stroke="#0d1938" stroke-width="2"/>
+    <path d="M-32-15q0-35 23-38m-10 38q-1-36 12-38M-35-33q19-5 41-1" stroke="#5e72b2" opacity=".57" fill="none"/>
+    <path d="M-4-55h9l27 40H8Z" fill="#080e24"/>
+    <path d="M7-55q27 6 31 39H28Z" fill="#202d53" stroke="#0a1635" stroke-width="2"/>
+    <path d="M-5-55 7-15M6-55 28-15" stroke="#0b1430" stroke-width="3"/>
+    <g transform="translate(18 -37) rotate(-36)" fill="#0b1530">
+      <rect x="-4" y="-5" width="38" height="10" rx="1"/><rect x="8" y="-7" width="26" height="14" rx="1"/>
+      <path d="M34-6h6V6h-6zM38-8h4V8h-4zM7-10h15v2H7zM12-9h2v3h-2z"/>
+      <path d="M31-6V6m8-12V6" stroke="#48598b" stroke-width="1.2"/>
+    </g>
+    <path d="M-42-16h84v6h-84zM-38-10h76v41h-76zM36 4h27v24H36Z" fill="#0b142b"/>
+    <path d="M-38-8q13-2 32-2v32h-32z" fill="#182644"/>
+    <path d="M-54 0h18v28h-18zM-57-3h24v4h-24zM37 1h29v4H37ZM54-20h1V2h-1z" fill="#111b34"/>
+    <circle cx="54.5" cy="-20" r="1" fill="#ff8e97"/>
+    <path d="M-25 2h6v8h-6zM-16 2h6v8h-6zM15 1h5v6h-5zM47 10h7v5h-7z" fill="#ffca94"/>
+    <path d="M-38-8h76m-80-7h84" stroke="#576b97" stroke-width=".8"/>
+  </g>
+  <g fill="#101b37">
+    <use href="#pines" transform="translate(78 153) scale(2 1.7)"/>
+    <use href="#pines" transform="translate(180 165) scale(1.45 1.68)"/>
+    <use href="#pines" transform="translate(250 183) scale(1.25 1.08)"/>
+    <use href="#pines" transform="translate(310 180) scale(.9 .72)"/>
+    <use href="#pines" transform="translate(509 180) scale(.9 .94)"/>
+    <use href="#pines" transform="translate(547 175) scale(1.3 1.21)"/>
+    <use href="#pines" transform="translate(594 167) scale(2 2.15)"/>
+    <path d="M0 110Q145 126 276 174C328 199 358 156 422 157S521 190 598 157Q738 114 860 90V208H0Z"/>
+  </g>
+  <g fill="#091327">
+    <use href="#pines" transform="translate(134 182) scale(2 2.4)"/><use href="#pines" transform="translate(231 196) scale(1.7 1.35)"/>
+    <use href="#pines" transform="translate(317 218) scale(1.7 1.15)"/><use href="#pines" transform="translate(497 226) scale(1.5 1.4)"/>
+    <use href="#pines" transform="translate(568 200) scale(1.9 2.2)"/><use href="#pines" transform="translate(625 164) scale(1.9 2.35)"/>
+    <path d="M0 116Q111 98 280 183T649 148L860 86V208H0Z"/>
+  </g>
+</svg>

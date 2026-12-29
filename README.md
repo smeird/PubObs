@@ -1,147 +1,95 @@
 # Wheathampstead AstroPhotography Conditions
 
-Website that publicly shows observatory sensor data. The site displays live and historical sensor readings through a professional, space-age telemetry interface designed around the observatory's own instruments.
+[Wheathampstead Observatory](https://ob.smeird.com/) displays live observing conditions and historical instrument readings. It runs on Nginx, PHP 8.5-FPM and PostgreSQL.
 
-## Features
+## Pages
 
-- Live data via MQTT
-- Historical data stored in a local MySQL table `obs_weather`
-- Native SVG sparklines for live sensor cards and Highcharts for interactive analytical and historical graphs
-- Tabulator for data tables
-- Tailwind CSS default styling with light and dark modes
-- Index page lists all live data sources with links to historical views, shows a live sky image sourced via MQTT, and displays nightly observable hours from the past 30 days
-- Historical pages load all available readings by default, fetching data via a JSON endpoint and using Highcharts controls to browse any range
+- The **dashboard** shows observing safety, astronomical darkness in London time, Moon illumination, nine instruments, three-hour trends, a roof camera, safe hours by day and a live chart.
+- The **sky archive** compares monthly safe hours for a selected year. Its average includes months with data.
+- **Instrument history** lets visitors switch instruments, zoom from the entire archive to individual readings, and download CSV files.
+- The **wall display** shows cloud sensor and sky quality readings with their ages. It can run full screen.
 
-- Historical pages accept optional `start` and `end` query parameters (`YYYY-MM-DD`) to limit the data returned
-- Clear page shows safe observing hours aggregated by month for a selected year
-- Shared observatory-console design across the dashboard, archive, history, and wall-display pages
-- Lightweight CSS/SVG orbital visuals with no large decorative image downloads
-- Celestial-navigation linework carried through the site background, heroes, telemetry cards, and analysis surfaces
-- Extended desktop dashboard with a compact status strip, spacious 3×3 telemetry matrix, and side-by-side camera and analysis stack
-- Prominent observing-safety state with sensor-specific language for binary safety and rain conditions
-- Fail-safe freshness tracking that marks telemetry stale after 150 seconds, marks camera frames stale after five minutes, and never reports an old safety value as current
-- Compact observing context showing the next astronomical-darkness window and Moon illumination for the approximate public location
-- Derived condensation risk based on the temperature-to-dew-point margin
-
-## Sensor Data Tables
-
-- `obs_weather` stores weather readings, including SQM values in the `light` column.
-- `obs_light` stores readings from a separate light sensor with a `light` column.
-
-### Retrieve both sensors
-
-Use SQL joins or unions to combine the two tables without altering their schemas:
-
-```sql
-SELECT w.dateTime,
-       w.light AS sqm,
-       l.light AS light
-FROM obs_weather AS w
-JOIN obs_light   AS l
-      ON w.dateTime = l.dateTime
-ORDER BY w.dateTime DESC;
-```
-
-```sql
-SELECT dateTime,
-       'SQM'   AS sensor,
-       light   AS reading
-FROM obs_weather
-
-UNION ALL
-
-SELECT dateTime,
-       'Light',
-       light
-FROM obs_light
-ORDER BY dateTime DESC;
-```
-
-## Configuration
-
-MQTT host and topic names are defined in `mqtt_config.json`. Update this file to match your local MQTT broker settings.
-Each topic can optionally include a `green` threshold and a `condition` of `above` or `below` to highlight the card border when the incoming value meets the rule. Topics may also specify a `unit` string to label displayed values. The MQTT WebSocket port is 8083.
-
-### Build the production stylesheet
-
-Tailwind utilities are compiled locally instead of loaded through the browser runtime:
-
-```bash
-npm install
-npm run build:css
-```
-
-Commit `tailwind.generated.css` with any template or utility-class changes so the PHP-only deployment remains self-contained.
-
-### Run dashboard logic tests
-
-```bash
-npm test
-```
-
-The astronomy calculations use the self-hosted SunCalc 1.9.0 browser build in `vendor/`; its licence is included alongside the source file. No runtime request to an astronomy service is required.
-
-Database credentials are provided to Apache via environment variables:
-
-- `DB_HOST`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASS`
-
-Set these variables in your Apache site configuration using `SetEnv` directives, for example:
-
-```
-SetEnv DB_HOST "localhost"
-SetEnv DB_NAME "pubobs"
-SetEnv DB_USER "pubobs_user"
-SetEnv DB_PASS "secret"
-```
-
-## Site Pages
+All pages share a theme switch. New visitors start in dark mode. The observatory illustration, Inter font and SunCalc 1.9.0 are served locally. Licences for the font and SunCalc are in `vendor/`.
 
 ```mermaid
 flowchart LR
-    Index["index.php"] --> Hist["historical.php"]
-    Index --> Clear["clear.php"]
+    Home["index.php"] --> History["historical.php"]
+    Home --> Archive["clear.php"]
+    Archive --> History
+    Home --> Wall["HA.php"]
 ```
 
-## Architecture
+## Live data and freshness
 
 ```mermaid
-flowchart TD
-    Sensors-->MQTT[MQTT Broker]
-    MQTT-->WebServer[Apache2/PHP]
-    WebServer-->MySQL[(MySQL Database)]
-    WebServer-->Browser[User Browser]
-    MySQL-->WebServer
+flowchart LR
+    Instruments --> Broker["MQTT broker"]
+    Broker -->|Secure WebSocket| Browser
+    Browser -->|HTTPS| Web["Nginx and PHP-FPM"]
+    Web -->|Read history| Database[(PostgreSQL)]
+    Database --> Web
+    Web -->|HTML, JSON, CSV| Browser
 ```
 
-The web server subscribes to MQTT topics for real-time data and reads historical data from MySQL. Users access the site through their browsers.
+Configure the broker and sensor topics in `mqtt_config.json`. The browser subscribes with MQTT.js on WebSocket port 8083. Each sensor can define a unit and a strict threshold using `green` and a condition of `above` or `below`. Highcharts and MQTT.js load independently with a fallback CDN.
 
-## Updating the Website
+The safety sensor alone determines whether the dashboard reports safe or unsafe conditions. Retained readings, invalid messages, disconnections and readings older than 150 seconds cannot authorise observing. Condensation risk uses the temperature minus the dew point. A margin of 2 °C or less is critical, and up to 4 °C warrants attention.
 
-1. SSH into the AWS Ubuntu server hosting the site.
-2. Navigate to the project directory and pull the latest code:
-   ```bash
-   git pull origin main
-   ```
-3. Ensure Apache's environment variables contain valid database credentials.
-4. Restart Apache if configuration or dependencies changed:
-   ```bash
-   sudo systemctl restart apache2
-   ```
+The camera subscribes to `Observatory/skyimage`. Only valid images replace the previous frame. The browser may reuse one cached frame less than five minutes old, retaining its original receipt time. Three-hour instrument trends use non-interactive SVG with text summaries. Interactive charts use Highcharts.
+
+## Historical data
+
+PostgreSQL stores UTC timestamps without a time zone, indexed by `datetime`. The weather table `obs_weather` includes the light sensor in `light` and a binary observing flag in `safe`. The separate `obs_sqm.dark` column holds sky quality. Negative wind and gust placeholders are omitted. Safe-hour charts count one minute per safe weather record, limited by elapsed time for the current minute.
+
+Open `historical.php?topic=temperature` or another topic name from the configuration. Optional `start` and `end` filters accept UTC dates or timestamps. A date includes that entire day. The CSV follows the URL filters, independent of chart zoom.
+
+| Format | Output |
+| --- | --- |
+| `format=json` | Raw timestamp and value pairs for dashboard trends or data consumers |
+| `format=csv` | Download of the requested readings, streamed in batches |
+| `format=chart` | UTC epoch milliseconds and values with a sample count and sampling flag |
+
+Ranges up to 8,192 points use individual readings. Larger ranges retain the first, last, minimum and maximum readings in each of 2,048 time intervals. The navigator retains the overview while closer views load more detail. Dense unfiltered archives open on the latest week. Select **All** for the full timeline.
+
+## Configuration and local checks
+
+PHP needs PDO PostgreSQL and the dedicated PHP-FPM pool environment. Production uses local peer authentication as `pubobs`. Set `DB_PASS` only for installations that need a password.
+
+```ini
+env[DB_HOST] = /var/run/postgresql
+env[DB_NAME] = obs
+env[DB_USER] = pubobs
+```
+
+Install Node dependencies for building the Tailwind utilities and running tests. Commit `tailwind.generated.css` with template changes. Use PHP 8.5 CLI for the request tests.
+
+```sh
+npm ci
+npm run build:css
+npm test
+for file in *.php; do php -l "$file" || exit 1; done
+php -S 127.0.0.1:8080
+```
+
+Without database access the live instruments still work. Production Nginx also provides the shared `/observatory-icon.*` and Apple touch icon paths.
+
+## Updating the website
+
+1. Sync with GitHub, build the stylesheet, run the checks and test the pages against a read-only database connection.
+2. Export the reviewed revision into a fresh directory outside the web root. Include the PHP templates and helpers, browser JS, CSS, SVGs, `mqtt_config.json` and `vendor/`. Keep Git metadata and build dependencies outside the web root.
+3. Verify file ownership and readability for Nginx and the PHP-FPM pool. Preserve the current release outside the web root and exchange the directories on the same filesystem.
+4. Verify the dashboard, MQTT, camera, monthly chart, wall display, a filtered history query and CSV download over HTTPS. Swap back if validation fails. Routine file changes require no service restart.
 
 ```mermaid
 sequenceDiagram
-    participant Dev as Developer
-    participant Git as Git Repository
-    participant Server as AWS Ubuntu Server
-    Dev->>Git: Push changes
-    Server->>Git: Pull latest changes
-    Server->>Apache: Restart if needed
-    User->>Server: Access updated site
+    participant Developer
+    participant GitHub
+    participant Server
+    Developer->>GitHub: Push reviewed branch
+    Developer->>Server: Stage the tested revision
+    Server->>Server: Exchange release directories
+    Developer->>Server: Verify public pages and live data
+    Developer->>GitHub: Merge the verified branch
 ```
 
-## Contributing
-
-Add new design decisions to `AGENTS.md` and ensure documentation stays current.
+Record new design decisions in `AGENTS.md`.
