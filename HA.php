@@ -13,7 +13,9 @@ $sqmUnit = $topics['sqm']['unit'] ?? '';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HA Display | Wheathampstead AstroPhotography Conditions</title>
-    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/observatory-icon.svg?v=2" type="image/svg+xml">
+    <link rel="shortcut icon" href="/observatory-icon.ico?v=2" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/observatory-icon-180.png?v=2" sizes="180x180">
     <link rel="stylesheet" href="tailwind.generated.css">
     <link rel="stylesheet" href="observatory.css">
 </head>
