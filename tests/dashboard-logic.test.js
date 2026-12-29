@@ -44,6 +44,7 @@ test('observing state fails closed and recovers only with current safety data', 
     assert.equal(logic.observingState(base).state, 'safe');
     assert.equal(logic.observingState({ ...base, safetyReceived: false }).state, 'assessing');
     assert.equal(logic.observingState({ ...base, safetyLastSeen: now - 150000 }).state, 'unknown');
+    assert.equal(logic.observingState({ ...base, safetyReceived: false, safetyLastSeen: now - 150000 }).reason, 'stale');
     assert.equal(logic.observingState({ ...base, connectionState: 'disconnected' }).state, 'unknown');
     assert.equal(logic.observingState({ ...base, connectionState: 'unavailable' }).state, 'unknown');
     assert.equal(logic.observingState({ ...base, safetyState: 'warning' }).state, 'unsafe');

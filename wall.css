@@ -1,0 +1,138 @@
+body.wall {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.wall main.frame,
+.wall-view {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.wall-view {
+    --wall-gap: clamp(1rem, 2vmin, 2rem);
+    gap: var(--wall-gap);
+}
+
+.wall-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.wall-heading h1 {
+    color: var(--ink);
+    font-size: clamp(1.375rem, 2vw, 2rem);
+    font-weight: 650;
+    letter-spacing: -.035em;
+}
+
+.wall-grid {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wall-gap);
+}
+
+.wall-sensor {
+    --sensor-colour: var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1rem, 4.5vmin, 4rem);
+    padding: clamp(1rem, 3vmin, 3rem);
+    text-align: center;
+    container-type: inline-size;
+    background-image: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--sensor-colour) 8%, transparent), transparent 75%);
+}
+
+.wall-sensor[data-sensor="sqm"] {
+    --sensor-colour: var(--violet);
+}
+
+.wall-sensor h2 {
+    display: flex;
+    align-items: center;
+    gap: .45em;
+    font-weight: 550;
+    font-size: clamp(1.125rem, 2.25vw, 3rem);
+    letter-spacing: -.025em;
+    color: var(--ink);
+}
+
+.wall-sensor h2 svg {
+    width: 1.15em;
+    height: 1.15em;
+    color: var(--sensor-colour);
+}
+
+.wall-reading {
+    display: flex;
+    align-items: baseline;
+    gap: .1em;
+    color: var(--sensor-colour);
+    font-weight: 620;
+    font-size: 9vw;
+    font-size: min(22cqi, 28vh);
+    line-height: 1;
+    letter-spacing: -.055em;
+    font-variant-numeric: tabular-nums;
+}
+
+.wall-unit {
+    font-size: .3em;
+    font-weight: 500;
+    letter-spacing: -.035em;
+}
+
+.wall-age {
+    display: flex;
+    align-items: center;
+    gap: .6em;
+    color: var(--muted);
+    font-size: clamp(.9375rem, 1.4vw, 2rem);
+    font-variant-numeric: tabular-nums;
+}
+
+.wall-age::before {
+    content: "";
+    width: .5em;
+    height: .5em;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.wall-sensor[data-state="fresh"] .wall-age::before { background: var(--good); }
+.wall-sensor[data-state="stale"] .wall-age { color: var(--warn); }
+.wall-sensor:is([data-state="offline"], [data-state="invalid"]) .wall-age { color: var(--bad); }
+.wall-sensor:is([data-state="offline"], [data-state="stale"]) .wall-reading { color: var(--muted); }
+
+.wall-view:fullscreen,
+.wall dialog[open] > .wall-view {
+    width: 100%;
+    height: 100%;
+    padding: var(--wall-gap);
+    overflow: auto;
+    background: var(--bg);
+}
+
+@media (orientation: portrait), (max-width: 620px) {
+    .wall-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(2, minmax(min-content, 1fr));
+    }
+
+    .wall-reading {
+        font-size: 18vw;
+        font-size: min(22cqi, 16vh);
+    }
+}
+
+@media (max-height: 520px) {
+    .wall-sensor { gap: .75rem; padding: .75rem; }
+}
