@@ -28,6 +28,24 @@ test('sky brightness and light use independent historical sources', options, () 
     assert.deepEqual([light.table, light.column], ['obs_weather', 'light']);
 });
 
+test('sky quality links to all years, including from a single night, without changing other views', options, () => {
+    function page(query) {
+        return execFileSync('php', ['-r', 'parse_str($argv[1], $_GET); require "historical.php";', query],
+            { cwd, encoding: 'utf8' });
+    }
+    const comparison = page('topic=sqm&view=years');
+    assert.match(comparison, /"nightly":true,"years":true/);
+    assert.match(comparison, /src="compare-years\.js/);
+    assert.match(comparison, /view=years" aria-current="page"/);
+    const single = page('topic=sqm&view=readings&start=2024-02-29&end=2024-03-01');
+    assert.match(single, /href="historical\.php\?topic=sqm&amp;view=years"/);
+    assert.match(single, /view=nightly&amp;start=2024-02-29&amp;end=2024-03-01"/);
+    assert.match(page('topic=sqm'), /"nightly":true,"years":false/);
+    for (const topic of ['safe', 'temperature']) {
+        assert.doesNotMatch(page('topic=' + topic + '&view=years'), /Compare years|compare-years\.js/);
+    }
+});
+
 test('UTC filters include microseconds at the edges of a day and a Highstock range', options, () => {
     const [, day] = request({ topic: 'safe', end: '2024-02-29' });
     assert.equal(day.start, null);

@@ -47,6 +47,12 @@ The cyan line tracks the trailing 30-night median. It requires 15 recorded night
 
 Select a point and use **View readings** to inspect the corresponding night. **Peaks CSV** follows the chart range and includes the peak, its timestamp, the reading count, both rolling medians and the observing window.
 
+### Comparing sky quality across years
+
+[Compare years](https://ob.smeird.com/historical.php?topic=sqm&view=years) overlays all recorded years from January to December. Hover over a year to trace it or select its label to hide or show it. Select a month to compare that part of each year. The summary gives the median of the recorded nightly peaks and the number of nights for each selected year and period.
+
+The lines show 30-night medians calculated before splitting the archive into years, so early January includes the preceding December. The tooltip compares the same calendar evening in each year, with 29 February reserved for leap years. [Individual peaks](https://ob.smeird.com/historical.php?topic=sqm&view=years&metric=peak) shows every measured maximum. Where unusually low values compress the plot, the optional vertical zoom counts the peaks below 16 mag and keeps them in the summary and export. Dates in the CSV and links to readings always refer to the original night.
+
 ## Historical data
 
 PostgreSQL stores UTC timestamps without a time zone, indexed by `datetime`. The weather table `obs_weather` includes the light sensor in `light` and a binary observing flag in `safe`. The separate `obs_sqm.dark` column holds sky quality. Negative wind and gust placeholders are omitted. Safe-hour charts count one minute per safe weather record, limited by elapsed time for the current minute.
