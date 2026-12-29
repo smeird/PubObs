@@ -1,6 +1,6 @@
 'use strict';
 
-const { name: instrument, key, unit, filters, nightly } = JSON.parse(document.getElementById('historyData').textContent);
+const { name: instrument, key, unit, filters, nightly, years } = JSON.parse(document.getElementById('historyData').textContent);
 const message = document.querySelector('.chart-message');
 const details = document.getElementById('detail');
 const selector = document.querySelector('select[name="topic"]');
@@ -87,12 +87,12 @@ function describeNight(night) {
         + (night.at >= night.date + 86400000 ? ' next day' : '');
 }
 
-function selectNight(night) {
+function selectNight(night, position = night?.date) {
     if (!Number.isFinite(night?.peak)) return;
     selection = night.date;
     chart.xAxis[0].removePlotLine('chosen-night');
     chart.xAxis[0].addPlotLine({
-        id: 'chosen-night', color: ui.colour('muted'), width: 1, dashStyle: 'Dot', value: selection
+        id: 'chosen-night', color: ui.colour('muted'), width: 1, dashStyle: 'Dot', value: position
     });
     details.textContent = 'Night of ' + dateFormat.format(night.date) + ' · ' + describeNight(night);
     const link = document.getElementById('nightLink');
@@ -126,8 +126,12 @@ function updateNights({ min, max }) {
             ? 'Select a night to inspect its readings. Use the legend to show or hide each trend.'
             : 'No readings for these nights. Choose a wider range.';
     }
+    exportNights(nights, count, min, max);
+}
+
+function exportNights(rows, count, min = -Infinity, max = Infinity) {
     if (peakDownload) URL.revokeObjectURL(peakDownload);
-    const csv = NightlyTrends.csv(nights, min, max);
+    const csv = NightlyTrends.csv(rows, min, max);
     peakDownload = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     download.href = peakDownload;
     download.download = key.replaceAll(' ', '_') + '_nightly_peaks.csv';
@@ -283,7 +287,7 @@ function drawChart(initialRange = 4) {
 }
 
 async function init() {
-    const charts = ui.loadCharts(true).catch(() => null);
+    const charts = ui.loadCharts(!years).catch(() => null);
     try {
         overview = await loadData(filters);
     } catch {
@@ -295,7 +299,16 @@ async function init() {
         if (!nights.some(n => n.peak !== null)) {
             showError('No completed nights with readings in this period.');
             details.textContent = 'Switch to Readings for partial nights or choose a longer period.';
-            document.querySelector('.trend-legend').hidden = true;
+            if (!years) document.querySelector('.trend-legend').hidden = true;
+            return;
+        }
+        if (years) {
+            if (!await charts) {
+                exportNights(nights, true);
+                showError('Chart unavailable. You can still download the nightly peaks.');
+                return;
+            }
+            compareYears(nights);
             return;
         }
         nightsByDate = new Map(nights.map(n => [n.date, n]));

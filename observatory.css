@@ -621,3 +621,70 @@ body:has(dialog[open]) { overflow: hidden; }
     .history-views a { padding-inline: 8px; }
 }
 .night-tools #change strong { color: var(--ink); font-weight: 570; white-space: nowrap; }
+
+/* Comparing sky quality on one calendar. */
+.year-legend, .year-legend button, .year-options, .year-summary, .year-summary dl {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.year-legend { flex-wrap: wrap; gap: 0 22px; }
+.year-legend button {
+    color: var(--ink);
+    font-weight: 590;
+    min-height: 40px;
+    gap: 7px;
+}
+.year-legend button::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--year);
+    border-radius: 4px;
+}
+.year-legend button[aria-pressed="true"]::before { background: var(--year); }
+.year-legend button[aria-pressed="false"] { color: var(--muted); }
+.year-legend button[aria-disabled="true"] { cursor: default; }
+.year-options .segments { padding: 0; }
+.year-options button { height: 40px; }
+.year-options button::after { inset: 0; }
+.year-options .select select { padding-left: 12px; }
+.year-summary { margin-block: 16px; gap: 3%; font-size: 13px; }
+.year-summary h3 { color: var(--muted); font-weight: 500; }
+.year-summary dl { flex: 1; flex-wrap: wrap; gap: 12px; }
+.year-summary dl > div { flex: 1; padding-left: 12px; border-left: 3px solid var(--year); }
+.year-summary dt, .year-summary dd { display: inline; font-weight: 600; white-space: nowrap; }
+.year-summary dt { margin-right: 8px; }
+.year-summary small { display: block; font-size: 12px; font-weight: 450; color: var(--muted); }
+@media (max-width: 930px) {
+    .sky-views, .sky-views + .actions { width: 100%; }
+    .sky-views a, .sky-views + .actions .select { flex: auto; }
+    .year-legend, .year-options { width: 100%; justify-content: space-between; }
+    .year-legend { gap: 0 9px; }
+    .year-summary { display: block; }
+    .year-summary dl { margin-top: 9px; }
+    .year-summary dt, .year-summary dd { display: block; }
+}
+@media (max-width: 580px) {
+    .sky-views a { font-size: 12px; padding-inline: 4px; }
+    .sky-views a svg { display: none; }
+    .year-options { gap: 8px; }
+    .year-options .segments { flex: 1; }
+    .year-options button { padding-inline: 6px; flex: 1; font-size: 11px; }
+    .year-options .select { flex: 0 0 33%; min-width: 0; }
+    .year-options .select select { font-size: 11px; padding-left: 7px; }
+    .year-legend button { font-size: 12px; gap: 4px; }
+    .year-legend button::before { width: 10px; height: 10px; border-radius: 3px; }
+    .year-summary dl { gap: 6px; }
+    .year-summary dl > div { min-width: 55px; padding: 6px 0 0; border: 0; border-top: 3px solid var(--year); }
+    .year-summary dt, .year-summary dd, .year-summary small { font-size: clamp(10px, 2.7vw, 12px); }
+}
+@media (max-width: 365px) {
+    .year-summary dl > div { flex-basis: 30%; }
+    .year-summary dt, .year-summary dd, .year-summary small { font-size: 12px; }
+    .history .clock { display: none; }
+    .history .highlight > span { min-height: 2.5em; }
+}
+.peak-scale { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; }
+.peak-scale:has([hidden]) { display: none; }
+.peak-scale button { min-height: 40px; }

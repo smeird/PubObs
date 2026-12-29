@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { prepare, summary, readingsUrl, csv } = require('../nightly-trends');
+const { prepare, byYear, summary, readingsUrl, csv } = require('../nightly-trends');
 
 const day = 86400000;
 const evening = Date.UTC(2026, 0, 1);
@@ -27,6 +27,44 @@ test('the prior-year median compares the same calendar evening on either side of
     assert.equal(get('2024-02-29').previous, null);
     assert.equal(get('2024-03-01').previous, get('2023-03-01').trend);
     assert.notEqual(get('2024-03-01').previous, get('2023-03-02').trend);
+});
+
+test('calendar overlays align March and keep leap day only in leap years', () => {
+    const rows = prepare([
+        night(Date.UTC(2023, 1, 28), 19.1), night(Date.UTC(2023, 2, 1), 19.2),
+        night(Date.UTC(2024, 1, 28), 19.3), night(Date.UTC(2024, 1, 29), 19.4),
+        night(Date.UTC(2024, 2, 1), 19.5)
+    ]);
+    const [ordinary, leap] = byYear(rows);
+    const leapDay = Date.UTC(2000, 1, 29);
+    assert.equal(ordinary.nights.has(leapDay), false);
+    assert.equal(leap.nights.get(leapDay), rows[3]);
+    assert.equal(ordinary.nights.get(leapDay + day), rows[1]);
+    assert.equal(leap.nights.get(leapDay + day), rows[4]);
+});
+
+test('calendar overlays keep gaps and partial years, omitting years without peaks', () => {
+    const rows = prepare([
+        night(Date.UTC(2022, 2, 1), 18.1), night(Date.UTC(2022, 2, 2), null),
+        night(Date.UTC(2022, 2, 3), 19.3), night(Date.UTC(2023, 0, 1), null),
+        night(Date.UTC(2024, 0, 1), 19.6)
+    ]);
+    const groups = byYear([rows[4], ...rows.slice(0, 4)]);
+    assert.deepEqual(groups.map(group => group.year), [2022, 2024]);
+    assert.equal(groups[0].nights.get(Date.UTC(2000, 2, 2)).peak, null);
+    assert.equal(groups[0].nights.size, 3);
+    assert.equal(groups[1].nights.size, 1);
+    assert.deepEqual(byYear([]), []);
+});
+
+test('New Year overlays use the evening date and retain the December history of January medians', () => {
+    const rows = prepare(Array.from({ length: 15 }, (_, i) => night(evening + (i - 14) * day, i + 1)));
+    const [previous, current] = byYear(rows);
+    const december = previous.nights.get(Date.UTC(2000, 11, 31));
+    assert.equal(december.date, Date.UTC(2025, 11, 31));
+    assert.equal(december.at, evening + 500);
+    assert.equal(current.nights.get(Date.UTC(2000, 0, 1)).trend, 8);
+    assert.match(readingsUrl('sqm', december), /start=2025-12-31T.*end=2026-01-01T/);
 });
 
 test('visible statistics count actual nights, including valid zero and negative weather peaks', () => {

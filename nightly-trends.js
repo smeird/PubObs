@@ -39,7 +39,23 @@
         });
     }
 
-    function summary(nights, min, max) {
+    // A leap year gives every calendar date its own position. Only the axis
+    // key changes, so January retains its December history and every point
+    // still links to the actual evening's readings.
+    function byYear(nights) {
+        const years = new Map();
+        for (const night of nights) {
+            const date = new Date(night.date);
+            const year = date.getUTCFullYear();
+            if (!years.has(year)) years.set(year, new Map());
+            years.get(year).set(Date.UTC(2000, date.getUTCMonth(), date.getUTCDate()), night);
+        }
+        return Array.from(years, ([year, nights]) => ({ year, nights }))
+            .filter(group => [...group.nights.values()].some(night => Number.isFinite(night.peak)))
+            .sort((a, b) => a.year - b.year);
+    }
+
+    function summary(nights, min = -Infinity, max = Infinity) {
         const values = nights.filter(night => night.date >= min && night.date <= max && Number.isFinite(night.peak))
             .map(night => night.peak);
         return { count: values.length, typical: median(values), highest: values.length ? Math.max(...values) : null };
@@ -76,5 +92,5 @@
         return lines.join('\r\n') + '\r\n';
     }
 
-    return { prepare, summary, priorPeriod, readingsUrl, csv };
+    return { prepare, byYear, summary, priorPeriod, readingsUrl, csv };
 }));
