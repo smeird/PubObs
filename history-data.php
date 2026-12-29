@@ -164,8 +164,11 @@ $format = historyParam('format') ?? '';
 if ($format === '') {
     return;
 }
-if (!in_array($format, ['chart', 'json', 'csv'], true)) {
+if (!in_array($format, ['chart', 'nights', 'json', 'csv'], true)) {
     historyError(400, 'Unknown data format.');
+}
+if ($format === 'nights' && in_array($column, ['safe', 'switch'], true)) {
+    historyError(400, 'Nightly peaks require a continuous instrument.');
 }
 
 // Only whitelisted table and column identifiers are interpolated into SQL.
@@ -176,6 +179,8 @@ if (in_array($column, ['wind', 'gust'], true)) {
     $source .= " AND $field >= 0";
 } elseif ($column === 'safe') {
     $source .= " AND $field IN (0, 1)";
+} elseif ($format === 'nights' && $key === 'sqm') {
+    $source .= " AND $field > 0";
 }
 $params = [];
 if ($start) {
@@ -190,8 +195,13 @@ if ($end) {
 try {
     $dsn = 'pgsql:host=' . getenv('DB_HOST') . ';dbname=' . getenv('DB_NAME');
     $db = new PDO($dsn, getenv('DB_USER'), getenv('DB_PASS'), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    if ($format === 'chart') {
-        $chart = historyChart($db, $source, $params);
+    if ($format === 'chart' || $format === 'nights') {
+        if ($format === 'nights') {
+            require_once __DIR__ . '/nightly-peaks.php';
+            $chart = nightlyPeaks($db, $table, $source, $params);
+        } else {
+            $chart = historyChart($db, $source, $params);
+        }
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode($chart);
     } else {
