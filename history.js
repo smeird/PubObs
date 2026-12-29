@@ -70,7 +70,7 @@ function zoom(event) {
     }, 250);
 }
 
-function drawChart() {
+function drawChart(initialRange = 4) {
     const theme = ui.chartTheme();
     const accent = ui.colour('accent');
     const muted = ui.colour('muted');
@@ -82,7 +82,7 @@ function drawChart() {
         chart: { spacing: [8, 6, 4, 6], panning: { enabled: false } },
         accessibility: { description: instrument + ' readings in UTC' },
         rangeSelector: {
-            selected: selected ?? (extremes ? undefined : 4),
+            selected: selected ?? (extremes ? undefined : initialRange),
             buttons: [
                 { type: 'day', count: 1, text: '1d' },
                 { type: 'day', count: 3, text: '3d' },
@@ -116,8 +116,10 @@ function drawChart() {
             min: extremes?.min, max: extremes?.max, events: { afterSetExtremes: zoom }
         },
         yAxis: {
-            opposite: false,
-            ...(binary ? { tickPositions: [0, 1], min: 0, max: 1 } : {}),
+            opposite: false, showLastLabel: true,
+            ...(binary ? {
+                tickPositions: [0, 1], min: -0.08, max: 1.08, startOnTick: false, endOnTick: false
+            } : {}),
             labels: {
                 align: 'right', x: -8, y: 4, reserveSpace: true,
                 ...(binary ? { formatter() { return this.value ? 'Safe' : 'Unsafe'; } }
@@ -127,6 +129,7 @@ function drawChart() {
         tooltip: { xDateFormat: '%e %b %Y · %H:%M:%S UTC' },
         series: [{
             name: instrument, data: visible.slice(), color: accent,
+            ...(binary ? { type: 'area', fillOpacity: 0.12, threshold: 0 } : {}),
             dataGrouping: { enabled: false }, step: binary ? 'left' : undefined,
             lineWidth: 1.65, marker: { enabled: visible.length === 1 },
             tooltip: {
@@ -161,7 +164,12 @@ async function init() {
         return;
     }
     updateNote(overview.sampled);
-    drawChart();
-    document.addEventListener('themechange', drawChart);
+    // The full timeline stays in the navigator. Open dense, unfiltered
+    // archives at a scale where day/night changes are distinguishable.
+    const span = visible.at(-1)[0] - visible[0][0];
+    const recent = !Object.keys(filters).length && overview.sampled && span > 30 * 86400000;
+    drawChart(recent ? 2 : 4);
+    if (recent) zoom({ ...chart.xAxis[0].getExtremes(), trigger: 'initial' });
+    document.addEventListener('themechange', () => drawChart());
 }
 init();

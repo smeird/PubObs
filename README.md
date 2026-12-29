@@ -49,7 +49,7 @@ Open `historical.php?topic=temperature` or another topic name from the configura
 | `format=csv` | Download of the requested readings, streamed in batches |
 | `format=chart` | UTC epoch milliseconds and values with a sample count and sampling flag |
 
-Ranges up to 8,192 points use individual readings. Larger ranges retain the first, last, minimum and maximum readings in each of 2,048 time intervals. The navigator retains the overview while closer views load more detail.
+Ranges up to 8,192 points use individual readings. Larger ranges retain the first, last, minimum and maximum readings in each of 2,048 time intervals. The navigator retains the overview while closer views load more detail. Dense unfiltered archives open on the latest week. Select **All** for the full timeline.
 
 ## Configuration and local checks
 
