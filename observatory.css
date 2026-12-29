@@ -566,3 +566,58 @@ body:has(dialog[open]) { overflow: hidden; }
 #extraWarnings { font-size: 13px; color: #e7efff; margin-top: 5px; max-width: 310px; }
 #extraWarnings summary { color: #8ee6fa; cursor: pointer; width: fit-content; }
 #extraWarnings p { margin-block: 6px; }
+
+/* Nightly peaks share the instrument chart, date range selector and navigator. */
+.history-views, .history-views a, .night-tools, .trend-legend, .trend-legend button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.history-views {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 3px;
+}
+.history-views a {
+    padding: 0 16px;
+    min-height: 40px;
+    color: var(--muted);
+    font-weight: 560;
+    font-size: 13px;
+    border-radius: 8px;
+    justify-content: center;
+}
+.history-views a[aria-current] { background: var(--hover); color: var(--accent); }
+.history-views a:hover, .trend-legend button:hover { color: var(--ink); }
+.night-tools {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 18px;
+    border-top: 1px solid var(--line);
+    padding-top: 11px;
+    color: var(--muted);
+    font-size: 13px;
+}
+.trend-legend { gap: 20px; flex-wrap: wrap; }
+.trend-legend button { min-height: 40px; color: var(--ink); font-weight: 500; }
+.trend-legend i { width: 22px; border-top: 3px solid var(--accent); border-radius: 1px; }
+.trend-legend [data-series="peak"] i { width: 9px; height: 9px; border: 0; background: var(--violet); border-radius: 50%; }
+.trend-legend [data-series="previous"] i { border-top: 2px dashed var(--yellow); }
+.trend-legend button[aria-pressed="false"] { color: var(--muted); }
+.trend-legend button[aria-pressed="false"] i { opacity: .45; }
+.trend-legend [data-series="previous"][aria-pressed="false"]::after { content: "+"; font-size: 18px; }
+.night-tools + .report-plot { margin-top: 6px; }
+.trend-help { color: var(--muted); font-size: 13px; max-width: 78ch; }
+.trend-help summary { cursor: pointer; padding-top: 14px; color: var(--accent); width: fit-content; }
+.trend-help p { margin-top: 10px; line-height: 1.6; }
+@media (max-width: 760px) {
+    .history-views, .history .actions { width: 100%; }
+    .history-views a, .history .select, .history .actions .button { flex: auto; }
+    .night-tools { margin-top: 14px; gap: 4px; font-size: 12px; }
+    .trend-legend { gap: 0 15px; }
+    .trend-legend button { gap: 6px; }
+    .history-views a { padding-inline: 8px; }
+}
+.night-tools #change strong { color: var(--ink); font-weight: 570; white-space: nowrap; }

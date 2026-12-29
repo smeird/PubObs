@@ -48,4 +48,49 @@ test('invalid history requests fail before querying the database', options, () =
     assert.equal(request({ topic: 'safe', start: '2025-02-29' })[0], 400);
     assert.equal(request({ topic: 'safe', start: '2025-01-02', end: '2025-01-01' })[0], 400);
     assert.equal(request({ topic: 'safe', format: 'unsupported' })[0], 400);
+    assert.equal(request({ topic: 'safe', format: 'nights' })[0], 400);
+    assert.equal(request({ topic: 'switch', format: 'nights' })[0], 400);
+});
+
+function nights(first, last, filters = {}, now = '2027-01-01T00:00:00Z') {
+    const php = `
+        require 'nightly-peaks.php';
+        echo json_encode(nightlyWindows($argv[1], $argv[2], json_decode($argv[3], true), (int)$argv[4]));
+    `;
+    // The web server's timezone must not change the observatory's solar dates.
+    const args = ['-d', 'date.timezone=Pacific/Auckland', '-r', php, first, last,
+        JSON.stringify(filters), String(Date.parse(now) / 1000)];
+    return JSON.parse(execFileSync('php', args, { cwd }));
+}
+
+test('night windows span local midnight, including both UK clock changes and midsummer', options, () => {
+    for (const [start, end, sunsetHour, sunriseHour] of [
+        ['2026-03-28', '2026-03-30', 18, 5],
+        ['2026-06-21', '2026-06-23', 20, 3],
+        ['2026-10-24', '2026-10-26', 16, 6]
+    ]) {
+        const windows = nights(start, end);
+        assert.equal(windows.length, 1);
+        const { day, sunset, sunrise } = windows[0];
+        assert.equal(day * 1000, Date.parse(start));
+        assert.equal(Math.floor((sunset - day) / 3600), sunsetHour);
+        assert.equal(Math.floor((sunrise - day) / 3600), 24 + sunriseHour);
+    }
+});
+
+test('only completed nights wholly inside the archive and UTC filters are included', options, () => {
+    const first = '2026-03-27', last = '2026-03-31';
+    const [before, middle, after] = nights(first, last);
+    const iso = seconds => new Date(seconds * 1000).toISOString();
+    const stamp = seconds => iso(seconds).replace('T', ' ').slice(0, 19);
+    assert.deepEqual(nights(first, last, { start: stamp(middle.sunset) }), [middle, after]);
+    assert.deepEqual(nights(first, last, { start: stamp(middle.sunset) + '.000001' }), [after]);
+    assert.deepEqual(nights(first, last, { end: stamp(middle.sunrise - 1) + '.999998' }), [before]);
+    assert.deepEqual(nights(first, last, {
+        start: stamp(middle.sunset), end: stamp(middle.sunrise - 1) + '.999999'
+    }), [middle]);
+    assert.deepEqual(nights(first, last, {}, iso(middle.sunrise - 1)), [before]);
+    assert.deepEqual(nights(first, last, {}, iso(middle.sunrise)), [before, middle]);
+    assert.deepEqual(nights(first, last, { start: '0001-01-01', end: '9999-12-31' }), [before, middle, after]);
+    assert.deepEqual(nights(first, last, { end: '2025-12-31' }), []);
 });

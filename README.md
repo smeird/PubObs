@@ -37,19 +37,30 @@ The safety sensor alone determines whether the dashboard reports safe or unsafe 
 
 The camera subscribes to `Observatory/skyimage`. Only valid images replace the previous frame. The browser may reuse one cached frame less than five minutes old, retaining its original receipt time. Three-hour instrument trends use non-interactive SVG with text summaries. Interactive charts use Highcharts.
 
+## Comparing nightly peaks
+
+[Sky quality history](https://ob.smeird.com/historical.php?topic=sqm) opens on a year of nightly peaks. Use **Nightly peaks** on other continuous instruments to see the same analysis. **Readings** keeps the original detailed chart and CSV. Binary safety and switch data use the readings view.
+
+Each dot is the maximum raw value from sunset until the following sunrise, labelled by the evening in Europe/London. The peak time is UTC. PHP calculates these boundaries for 51.81° N, 0.29° W using `date_sun_info`. Only completed nights inside the archive and any requested UTC filters are considered. Nights with no valid readings are gaps. The nightly sky quality series excludes nonpositive readings. Missing samples can affect a night’s peak.
+
+The cyan line tracks the trailing 30-night median. It requires 15 recorded nights in that window and a reading for the plotted night. Toggle the points off to focus on the line. **Prior-year median** overlays the rolling median from the same calendar date one year earlier, skipping 29 February. The year-on-year figure compares the two selected-period medians directly, with at least 15 recorded nights in each period and full archive bounds for the earlier period.
+
+Select a point and use **View readings** to inspect the corresponding night. **Peaks CSV** follows the chart range and includes the peak, its timestamp, the reading count, both rolling medians and the observing window.
+
 ## Historical data
 
 PostgreSQL stores UTC timestamps without a time zone, indexed by `datetime`. The weather table `obs_weather` includes the light sensor in `light` and a binary observing flag in `safe`. The separate `obs_sqm.dark` column holds sky quality. Negative wind and gust placeholders are omitted. Safe-hour charts count one minute per safe weather record, limited by elapsed time for the current minute.
 
-Open `historical.php?topic=temperature` or another topic name from the configuration. Optional `start` and `end` filters accept UTC dates or timestamps. A date includes that entire day. The CSV follows the URL filters, independent of chart zoom.
+Open `historical.php?topic=temperature` or another topic name from the configuration. Optional `start` and `end` filters accept UTC dates or timestamps. A date includes that entire day. The raw CSV follows the URL filters, independent of chart zoom.
 
 | Format | Output |
 | --- | --- |
 | `format=json` | Raw timestamp and value pairs for dashboard trends or data consumers |
 | `format=csv` | Download of the requested readings, streamed in batches |
+| `format=nights` | Evening date, maximum, peak time, count, sunset and sunrise per night. Dates and times use UTC epoch milliseconds. |
 | `format=chart` | UTC epoch milliseconds and values with a sample count and sampling flag |
 
-Ranges up to 8,192 points use individual readings. Larger ranges retain the first, last, minimum and maximum readings in each of 2,048 time intervals. The navigator retains the overview while closer views load more detail. Dense unfiltered archives open on the latest week. Select **All** for the full timeline.
+Ranges up to 8,192 points use individual readings. Larger ranges retain the first, last, minimum and maximum readings in each of 2,048 time intervals. The navigator retains the overview while closer views load more detail. In Readings mode, dense unfiltered archives open on the latest week. Select **All** for the full timeline.
 
 ## Configuration and local checks
 
